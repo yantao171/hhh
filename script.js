@@ -14,6 +14,7 @@ const modalImage = document.getElementById("modalImage");
 const modalTitle = document.getElementById("modalTitle");
 const modalNote = document.getElementById("modalNote");
 const modalClose = document.getElementById("modalClose");
+const flash = document.querySelector(".flash");
 const songTitleEl = document.getElementById("songTitle");
 const songStatusEl = document.getElementById("songStatus");
 const audio = document.getElementById("audio");
@@ -23,14 +24,16 @@ const messageInput = document.getElementById("messageInput");
 const saveMessageBtn = document.getElementById("saveMessage");
 const messageHint = document.getElementById("messageHint");
 const promiseList = document.getElementById("promiseList");
-const starsGame = document.getElementById("starsGame");
-const gameResult = document.getElementById("gameResult");
+const treeStage = document.getElementById("treeStage");
+const treeMessage = document.getElementById("treeMessage");
+const clearTree = document.getElementById("clearTree");
+const trailLayer = document.querySelector(".trail-layer");
 let audioReady = false;
 
 const config = {
   personName: "刘颖",
   knownSince: "2010-10-01",
-  nextMeet: "2026-02-07T00:00:00",
+  nextMeet: "2026-02-07T12:00:00",
   distanceKm: "2702",
   songTitle: "I LOVE YOU",
   songSrc: "assets/I%20LOVE%20YOU-43.mp3",
@@ -52,8 +55,22 @@ const config = {
     { title: "陪你看北方的风", text: "把南方的温度带过去。" },
     { title: "把故事慢慢讲完", text: "一起把未来写成日常。" }
   ],
-  gameWords: ["多年", "克制", "深情", "回家", "见你", "以后"],
-  gameResult: "我会回到老家，见你。"
+  defaultMessage: "简单的思维，淡定的心境，不含物欲的理念，满足的心态。拥有就是幸福。放慢脚步，让幸福跟上。",
+  treeOrnaments: [
+    { tree: "left", x: "48%", y: "22%", note: "南方的风，替我先到你身边。" },
+    { tree: "left", x: "35%", y: "35%", note: "我们认识很久，心意却更稳。" },
+    { tree: "left", x: "60%", y: "46%", note: "回家的路，会有我走过的痕迹。" },
+    { tree: "left", x: "44%", y: "60%", note: "克制不是冷淡，是想把最好留给你。" },
+    { tree: "right", x: "52%", y: "24%", note: "北方的雪，落在你的城市。" },
+    { tree: "right", x: "38%", y: "38%", note: "等我到临河，我们慢慢说话。" },
+    { tree: "right", x: "62%", y: "48%", note: "灯光亮起时，我也在路上。" },
+    { tree: "right", x: "46%", y: "62%", note: "愿你点亮的每一颗，都回到你。" }
+  ],
+  treePhotos: [
+    { tree: "left", x: "26%", y: "52%", rotate: "-8deg", title: "最初的我们", note: "第一次相识的那年。", image: "assets/刚认识时候的照片.jpg" },
+    { tree: "right", x: "72%", y: "50%", rotate: "8deg", title: "现在", note: "走过很多年，心意更笃定。", image: "assets/现在的照片.jpg" }
+  ],
+  treeFinalMessage: "你点亮了两座城市之间的冬夜。"
 };
 
 const addSparkles = () => {
@@ -72,6 +89,16 @@ const addSparkles = () => {
   }
 };
 
+const triggerFlash = () => {
+  if (!flash) {
+    return;
+  }
+  flash.classList.remove("flash-on");
+  // Force reflow to restart animation
+  void flash.offsetWidth;
+  flash.classList.add("flash-on");
+};
+
 const createSnow = (count = 90) => {
   if (!snowContainer || snowContainer.children.length) {
     return;
@@ -80,12 +107,14 @@ const createSnow = (count = 90) => {
   for (let i = 0; i < count; i += 1) {
     const flake = document.createElement("span");
     flake.className = "snowflake";
-    const size = 2 + Math.random() * 5;
-    flake.style.width = `${size}px`;
-    flake.style.height = `${size}px`;
+    flake.textContent = "❄";
+    const size = 10 + Math.random() * 14;
+    flake.style.setProperty("--size", `${size}px`);
+    flake.style.fontSize = `${size}px`;
     flake.style.left = `${Math.random() * 100}%`;
-    flake.style.opacity = `${0.4 + Math.random() * 0.6}`;
-    flake.style.animationDuration = `${6 + Math.random() * 8}s, ${3 + Math.random() * 4}s`;
+    flake.style.top = `${Math.random() * 100}%`;
+    flake.style.opacity = `${0.5 + Math.random() * 0.5}`;
+    flake.style.animationDuration = `${7 + Math.random() * 10}s, ${4 + Math.random() * 5}s`;
     flake.style.animationDelay = `${Math.random() * 6}s, ${Math.random() * 3}s`;
     snowContainer.appendChild(flake);
   }
@@ -164,7 +193,9 @@ const updateCountdown = () => {
   const days = Math.floor(diff / 86400000);
   const hours = Math.floor((diff % 86400000) / 3600000);
   const minutes = Math.floor((diff % 3600000) / 60000);
-  countdownEl.textContent = `${days}天 ${hours}小时 ${minutes}分`;
+  const seconds = Math.floor((diff % 60000) / 1000);
+  const pad = (value) => String(value).padStart(2, "0");
+  countdownEl.textContent = `${days}天 ${pad(hours)}小时 ${pad(minutes)}分 ${pad(seconds)}秒`;
 };
 
 const renderTimeline = () => {
@@ -237,6 +268,7 @@ const setupAudio = () => {
     return;
   }
   audio.src = config.songSrc;
+  audio.loop = true;
   songTitleEl.textContent = config.songTitle;
 
   audio.addEventListener("canplay", () => {
@@ -302,6 +334,9 @@ const setupMessage = () => {
   if (saved) {
     messageInput.value = saved;
     messageHint.textContent = "已保存";
+  } else if (config.defaultMessage) {
+    messageInput.value = config.defaultMessage;
+    messageHint.textContent = "已预置";
   }
   saveMessageBtn.addEventListener("click", () => {
     const value = messageInput.value.trim();
@@ -340,30 +375,131 @@ const renderPromises = () => {
   });
 };
 
-const setupGame = () => {
-  if (!starsGame || !gameResult) {
+const renderTree = () => {
+  if (!treeStage || !treeMessage) {
     return;
   }
-  starsGame.innerHTML = "";
-  const revealed = new Set();
-  config.gameWords.forEach((word, index) => {
+  const left = treeStage.querySelector('[data-tree="left"]');
+  const right = treeStage.querySelector('[data-tree="right"]');
+  const leftPhotos = treeStage.querySelector('[data-tree-photo="left"]');
+  const rightPhotos = treeStage.querySelector('[data-tree-photo="right"]');
+  if (!left || !right) {
+    return;
+  }
+  left.innerHTML = "";
+  right.innerHTML = "";
+  if (leftPhotos) {
+    leftPhotos.innerHTML = "";
+  }
+  if (rightPhotos) {
+    rightPhotos.innerHTML = "";
+  }
+  const active = new Set();
+  const total = config.treeOrnaments.length;
+
+  config.treeOrnaments.forEach((item, index) => {
     const btn = document.createElement("button");
-    btn.className = "star-btn";
-    btn.textContent = "点亮一颗星";
+    btn.type = "button";
+    btn.className = "ornament";
+    btn.style.setProperty("--x", item.x);
+    btn.style.setProperty("--y", item.y);
+    btn.setAttribute("aria-label", "雪花球");
     btn.addEventListener("click", () => {
-      if (revealed.has(index)) {
+      if (!document.body.classList.contains("lit")) {
+        treeMessage.textContent = "先点亮思念，雪树才会回应。";
         return;
       }
-      revealed.add(index);
-      btn.classList.add("revealed");
-      btn.textContent = word;
-      if (revealed.size === config.gameWords.length) {
-        gameResult.textContent = config.gameResult;
+      btn.classList.toggle("active");
+      if (btn.classList.contains("active")) {
+        active.add(index);
       } else {
-        gameResult.textContent = "还差一点点";
+        active.delete(index);
       }
+      treeMessage.textContent = active.size === total
+        ? config.treeFinalMessage
+        : item.note;
     });
-    starsGame.appendChild(btn);
+    (item.tree === "right" ? right : left).appendChild(btn);
+  });
+
+  config.treePhotos.forEach((item) => {
+    const card = document.createElement("button");
+    card.type = "button";
+    card.className = "photo-ornament";
+    card.style.setProperty("--x", item.x);
+    card.style.setProperty("--y", item.y);
+    card.style.setProperty("--r", item.rotate || "0deg");
+    card.style.setProperty("--img", `url('${item.image}')`);
+    card.setAttribute("aria-label", item.title);
+    card.addEventListener("click", () => {
+      if (!document.body.classList.contains("lit")) {
+        treeMessage.textContent = "先点亮思念，雪树才会回应。";
+        return;
+      }
+      openModal(item);
+    });
+    const target = item.tree === "right" ? rightPhotos : leftPhotos;
+    target?.appendChild(card);
+  });
+
+  clearTree?.addEventListener("click", () => {
+    active.clear();
+    treeStage.querySelectorAll(".ornament").forEach((btn) => btn.classList.remove("active"));
+    treeMessage.textContent = "移动鼠标让光跟随，点击雪花球读取心愿。";
+  });
+};
+
+const setupTreeStage = () => {
+  if (!treeStage) {
+    return;
+  }
+  const trees = treeStage.querySelectorAll(".tree-wrap");
+  let lastTrail = 0;
+  const spawnTrail = (x, y) => {
+    if (!trailLayer) {
+      return;
+    }
+    const dot = document.createElement("span");
+    dot.className = "trail-dot";
+    dot.style.left = `${x}px`;
+    dot.style.top = `${y}px`;
+    trailLayer.appendChild(dot);
+    dot.addEventListener("animationend", () => dot.remove());
+  };
+  const update = (event) => {
+    if (!document.body.classList.contains("lit")) {
+      return;
+    }
+    const rect = treeStage.getBoundingClientRect();
+    const x = (event.clientX - rect.left) / rect.width;
+    const y = (event.clientY - rect.top) / rect.height;
+    const mx = Math.max(0, Math.min(1, x));
+    const my = Math.max(0, Math.min(1, y));
+    treeStage.style.setProperty("--mx", `${mx * 100}%`);
+    treeStage.style.setProperty("--my", `${my * 100}%`);
+    const tilt = (mx - 0.5) * 8;
+    const lift = (0.5 - my) * 8;
+    trees.forEach((tree, index) => {
+      const dir = index % 2 === 0 ? 1 : -1;
+      tree.style.setProperty("--tilt", `${tilt * dir}deg`);
+      tree.style.setProperty("--lift", `${lift}px`);
+    });
+
+    const now = performance.now();
+    if (now - lastTrail > 40) {
+      lastTrail = now;
+      spawnTrail(event.clientX - rect.left, event.clientY - rect.top);
+    }
+  };
+
+  treeStage.addEventListener("mousemove", update);
+  treeStage.addEventListener("mouseleave", () => {
+    treeStage.style.setProperty("--mx", "50%");
+    treeStage.style.setProperty("--my", "35%");
+    trees.forEach((tree) => {
+      tree.style.setProperty("--tilt", "0deg");
+      tree.style.setProperty("--lift", "0px");
+    });
   });
 };
 
@@ -384,6 +520,7 @@ const observeSections = () => {
 
 igniteButton?.addEventListener("click", () => {
   document.body.classList.add("lit");
+  triggerFlash();
   addSparkles();
   igniteButton.textContent = "思念已送达";
   igniteButton.disabled = true;
@@ -400,12 +537,12 @@ modal?.addEventListener("click", (event) => {
 createSnow();
 createStars();
 updateStats();
-updateCountdown();
 renderTimeline();
 renderGallery();
 setupAudio();
 setupMessage();
 renderPromises();
-setupGame();
+renderTree();
+setupTreeStage();
 observeSections();
-setInterval(updateCountdown, 60000);
+setInterval(updateCountdown, 1000);

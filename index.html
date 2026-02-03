@@ -4,6 +4,9 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>给刘颖的思念</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/icon-32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="assets/icon-16.png" />
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=ZCOOL+XiaoWei&family=Cormorant+Garamond:wght@400;600&display=swap" rel="stylesheet" />
@@ -15,6 +18,7 @@
   <div class="aurora" aria-hidden="true"></div>
   <div class="stars" aria-hidden="true"></div>
   <div class="snow" aria-hidden="true"></div>
+  <div class="flash" aria-hidden="true"></div>
 
   <main class="page">
     <header class="hero section is-visible">
@@ -151,13 +155,65 @@
       <div id="promiseList" class="promise-list"></div>
     </section>
 
-    <section class="game section">
+    <section class="tree section">
       <div class="section-title">
-        <h2>小小星语</h2>
-        <p>点亮星星，拼出一句话。</p>
+        <h2>圣诞树灯</h2>
+        <p>点亮前静止，点亮后才开始流动。</p>
       </div>
-      <div id="starsGame" class="stars-game"></div>
-      <div id="gameResult" class="game-result">还差一点点</div>
+      <div id="treeStage" class="tree-scene">
+        <div class="trail-layer" aria-hidden="true"></div>
+        <div class="tree-wrap tree-left">
+          <div class="tree-star">★</div>
+          <svg class="tree-svg" viewBox="0 0 200 320" aria-hidden="true">
+            <defs>
+              <linearGradient id="treeShade" x1="0" x2="0" y1="0" y2="1">
+                <stop offset="0%" stop-color="#2f8b60" />
+                <stop offset="60%" stop-color="#1f5f43" />
+                <stop offset="100%" stop-color="#173a2b" />
+              </linearGradient>
+              <pattern id="needle" width="8" height="8" patternUnits="userSpaceOnUse">
+                <path d="M0 8 L8 0" stroke="rgba(255,255,255,0.08)" stroke-width="1" />
+              </pattern>
+            </defs>
+            <path class="tree-body" d="M100 12 L28 140 L62 140 L12 240 L50 240 L16 300 L184 300 L150 240 L188 240 L138 140 L172 140 Z" />
+            <path class="tree-texture" d="M100 12 L28 140 L62 140 L12 240 L50 240 L16 300 L184 300 L150 240 L188 240 L138 140 L172 140 Z" />
+            <path class="tree-shadow" d="M100 12 L60 140 L90 140 L50 240 L84 240 L62 300 L140 300 L122 240 L150 240 L112 140 L142 140 Z" />
+            <path class="tree-garland" d="M40 130 C 80 110, 120 110, 160 130" />
+            <path class="tree-garland" d="M35 195 C 80 170, 120 170, 165 195" />
+            <path class="tree-garland" d="M30 255 C 80 232, 120 232, 170 255" />
+          </svg>
+          <div class="ornaments" data-tree="left"></div>
+          <div class="photo-ornaments" data-tree-photo="left"></div>
+        </div>
+        <div class="tree-wrap tree-right">
+          <div class="tree-star">★</div>
+          <svg class="tree-svg" viewBox="0 0 200 320" aria-hidden="true">
+            <defs>
+              <linearGradient id="treeShade2" x1="0" x2="0" y1="0" y2="1">
+                <stop offset="0%" stop-color="#2d7f58" />
+                <stop offset="60%" stop-color="#1d543b" />
+                <stop offset="100%" stop-color="#142f23" />
+              </linearGradient>
+              <pattern id="needle2" width="8" height="8" patternUnits="userSpaceOnUse">
+                <path d="M0 8 L8 0" stroke="rgba(255,255,255,0.08)" stroke-width="1" />
+              </pattern>
+            </defs>
+            <path class="tree-body alt" d="M100 10 L25 135 L58 135 L8 240 L44 240 L10 300 L190 300 L156 240 L192 240 L142 135 L175 135 Z" />
+            <path class="tree-texture alt" d="M100 10 L25 135 L58 135 L8 240 L44 240 L10 300 L190 300 L156 240 L192 240 L142 135 L175 135 Z" />
+            <path class="tree-shadow alt" d="M100 10 L58 135 L86 135 L50 240 L82 240 L62 300 L138 300 L122 240 L148 240 L112 135 L142 135 Z" />
+            <path class="tree-garland" d="M42 132 C 80 110, 120 110, 158 132" />
+            <path class="tree-garland" d="M36 198 C 80 172, 120 172, 164 198" />
+            <path class="tree-garland" d="M32 258 C 80 234, 120 234, 168 258" />
+          </svg>
+          <div class="ornaments" data-tree="right"></div>
+          <div class="photo-ornaments" data-tree-photo="right"></div>
+        </div>
+        <div class="tree-ground" aria-hidden="true"></div>
+      </div>
+      <div class="tree-panel">
+        <div id="treeMessage" class="tree-message">移动鼠标让光跟随，点击雪花球读取心愿。</div>
+        <button id="clearTree" class="btn ghost">清空灯光</button>
+      </div>
     </section>
 
     <section class="footer section">

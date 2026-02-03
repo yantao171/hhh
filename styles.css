@@ -21,6 +21,7 @@ body {
   color: var(--text);
   background: linear-gradient(160deg, var(--night), var(--night-2));
   overflow-x: hidden;
+  transition: background 1.2s ease;
 }
 
 code {
@@ -48,6 +49,9 @@ code {
   position: fixed;
   inset: -20% 0 0 0;
   background: radial-gradient(circle at top, rgba(255, 122, 138, 0.22), transparent 60%);
+  opacity: 0.18;
+  filter: blur(14px);
+  transition: opacity 0.8s ease;
   z-index: -2;
 }
 
@@ -59,9 +63,11 @@ code {
     radial-gradient(circle at 80% 10%, rgba(255, 211, 107, 0.12), transparent 40%),
     radial-gradient(circle at 50% 80%, rgba(255, 122, 138, 0.12), transparent 55%);
   mix-blend-mode: screen;
-  opacity: 0.8;
+  opacity: 0.12;
   filter: blur(2px);
   animation: drift 18s ease-in-out infinite;
+  animation-play-state: paused;
+  transition: opacity 0.8s ease;
   z-index: -2;
 }
 
@@ -79,8 +85,9 @@ code {
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.8);
   box-shadow: 0 0 8px rgba(255, 255, 255, 0.6);
-  opacity: 0.7;
+  opacity: 0.25;
   animation: twinkle 4s ease-in-out infinite;
+  animation-play-state: paused;
 }
 
 .snow {
@@ -88,20 +95,37 @@ code {
   inset: 0;
   pointer-events: none;
   z-index: 0;
+  opacity: 0.12;
+  transition: opacity 0.8s ease;
+}
+
+.flash {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+  background: radial-gradient(circle at 50% 40%, rgba(255, 255, 255, 0.8), rgba(255, 211, 107, 0.25) 40%, transparent 70%);
+  opacity: 0;
+}
+
+.flash.flash-on {
+  animation: flashBurst 0.9s ease;
 }
 
 .snowflake {
   position: absolute;
   top: -10px;
-  width: 6px;
-  height: 6px;
-  border-radius: 999px;
-  background: radial-gradient(circle, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.15));
-  opacity: 0.85;
-  filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.4));
+  width: auto;
+  height: auto;
+  color: rgba(255, 255, 255, 0.95);
+  font-size: var(--size, 14px);
+  line-height: 1;
+  text-shadow: 0 0 8px rgba(255, 255, 255, 0.7);
+  opacity: 0.9;
   animation-name: snowFall, snowSway;
   animation-timing-function: linear, ease-in-out;
   animation-iteration-count: infinite;
+  animation-play-state: paused;
 }
 
 .page {
@@ -279,7 +303,8 @@ body.has-js .section.is-visible {
 .map svg {
   width: min(520px, 80vw);
   height: auto;
-  filter: drop-shadow(0 0 12px rgba(255, 211, 107, 0.35));
+  filter: drop-shadow(0 0 8px rgba(255, 211, 107, 0.2));
+  transition: filter 0.8s ease;
 }
 
 .route-light {
@@ -291,7 +316,10 @@ body.has-js .section.is-visible {
   offset-path: path("M30 140 C 160 20, 420 20, 570 140");
   offset-distance: 0%;
   animation: travel 5.5s ease-in-out infinite;
+  animation-play-state: paused;
   filter: drop-shadow(0 0 10px rgba(255, 211, 107, 0.6));
+  opacity: 0.2;
+  transition: opacity 0.6s ease;
 }
 
 .marker {
@@ -302,6 +330,9 @@ body.has-js .section.is-visible {
   background: var(--gold);
   box-shadow: 0 0 14px rgba(255, 211, 107, 0.6);
   animation: pulse 2.4s ease-in-out infinite;
+  animation-play-state: paused;
+  opacity: 0.45;
+  transition: opacity 0.6s ease;
 }
 
 .marker-left {
@@ -538,35 +569,254 @@ body.has-js .section.is-visible {
   line-height: 1.5;
 }
 
-.stars-game {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
+.tree-scene {
+  --mx: 50%;
+  --my: 35%;
+  position: relative;
+  padding: 16px 0 56px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 24px;
+  align-items: end;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at var(--mx) var(--my), rgba(255, 211, 107, 0.12), rgba(12, 18, 38, 0.2) 55%),
+    linear-gradient(180deg, rgba(10, 14, 30, 0), rgba(10, 14, 30, 0.45));
+  transition: background 0.6s ease;
+}
+.trail-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
 }
 
-.star-btn {
-  padding: 12px 16px;
-  border-radius: 16px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background: rgba(255, 255, 255, 0.06);
-  color: var(--text);
+.trail-dot {
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 211, 107, 0.45), rgba(255, 122, 138, 0.05) 70%);
+  filter: blur(1px);
+  transform: translate(-50%, -50%);
+  animation: trailFade 0.8s ease-out forwards;
+}
+
+body.lit .tree-scene {
+  background:
+    radial-gradient(circle at var(--mx) var(--my), rgba(255, 211, 107, 0.35), rgba(12, 18, 38, 0.15) 55%),
+    linear-gradient(180deg, rgba(10, 14, 30, 0), rgba(10, 14, 30, 0.6));
+}
+
+.tree-wrap {
+  position: relative;
+  width: min(280px, 80vw);
+  height: 340px;
+  margin: 0 auto;
+  transform: translateY(var(--lift, 0px)) rotate(var(--tilt, 0deg));
+  transition: transform 0.2s ease;
+  filter: drop-shadow(0 25px 40px rgba(0, 0, 0, 0.45));
+}
+
+.tree-svg {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  z-index: 1;
+}
+
+.tree-body {
+  fill: url(#treeShade);
+}
+
+.tree-body.alt {
+  fill: url(#treeShade2);
+}
+
+.tree-texture {
+  fill: url(#needle);
+  opacity: 0.45;
+}
+
+.tree-texture.alt {
+  fill: url(#needle2);
+  opacity: 0.45;
+}
+
+.tree-shadow {
+  fill: rgba(0, 0, 0, 0.15);
+}
+
+.tree-shadow.alt {
+  fill: rgba(0, 0, 0, 0.18);
+}
+
+.tree-garland {
+  fill: none;
+  stroke: rgba(255, 211, 107, 0.85);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-dasharray: 2 14;
+  stroke-dashoffset: 20;
+  opacity: 0.25;
+  transition: opacity 0.6s ease, stroke-dashoffset 0.8s ease;
+}
+
+body.lit .tree-garland {
+  opacity: 0.9;
+  stroke-dashoffset: 0;
+}
+
+.tree-star {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 20px;
+  color: rgba(255, 211, 107, 0.9);
+  text-shadow: 0 0 10px rgba(255, 211, 107, 0.8);
+  opacity: 0.2;
+  transition: opacity 0.5s ease, transform 0.5s ease;
+}
+
+.ornaments {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+}
+
+.photo-ornaments {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.ornament {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  transform: translate(-50%, -50%) scale(0.95);
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.95), rgba(255, 122, 138, 0.6));
+  color: rgba(255, 255, 255, 0.95);
+  box-shadow: 0 0 10px rgba(255, 122, 138, 0.35);
   cursor: pointer;
-  transition: transform 0.3s ease, background 0.3s ease;
+  opacity: 0.25;
+  transition: transform 0.2s ease, box-shadow 0.35s ease, opacity 0.35s ease;
 }
 
-.star-btn.revealed {
-  background: linear-gradient(120deg, rgba(255, 122, 138, 0.25), rgba(255, 211, 107, 0.25));
-  border-color: rgba(255, 255, 255, 0.2);
+.ornament::after {
+  content: "❄";
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
 }
 
-.star-btn:hover {
-  transform: translateY(-2px);
+body.lit .ornament {
+  opacity: 0.75;
 }
 
-.game-result {
-  margin-top: 16px;
-  color: var(--gold);
-  font-size: 1.1rem;
+.photo-ornament {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  transform: translate(-50%, -50%) rotate(var(--r, -6deg));
+  width: 64px;
+  height: 72px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0.3)),
+    var(--img);
+  background-size: cover;
+  background-position: center;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.35);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.5s ease, transform 0.5s ease;
+}
+
+.photo-ornament::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -6px;
+  width: 10px;
+  height: 10px;
+  background: rgba(255, 211, 107, 0.95);
+  border-radius: 50%;
+  transform: translateX(-50%);
+  box-shadow: 0 0 10px rgba(255, 211, 107, 0.7);
+}
+
+body.lit .photo-ornaments {
+  pointer-events: auto;
+}
+
+body.lit .photo-ornament {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate(-50%, -50%) rotate(var(--r, -6deg)) scale(1.02);
+}
+
+body.lit .photo-ornament:hover {
+  transform: translate(-50%, -50%) rotate(0deg) scale(1.08);
+}
+
+body.lit .tree-star {
+  opacity: 1;
+  transform: translateX(-50%) scale(1.1);
+}
+
+.tree-ground {
+  position: absolute;
+  left: -10%;
+  right: -10%;
+  bottom: 0;
+  height: 90px;
+  background:
+    radial-gradient(circle at 30% 0%, rgba(255, 255, 255, 0.3), transparent 55%),
+    radial-gradient(circle at 70% 0%, rgba(255, 255, 255, 0.25), transparent 55%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.25), rgba(255, 255, 255, 0));
+  opacity: 0.3;
+  filter: blur(2px);
+}
+
+body.lit .tree-ground {
+  opacity: 0.5;
+}
+
+.ornament:hover {
+  transform: translate(-50%, -50%) scale(1.08);
+}
+
+.ornament.active {
+  opacity: 1;
+  box-shadow: 0 0 18px rgba(255, 211, 107, 0.7);
+  border-color: rgba(255, 255, 255, 0.9);
+}
+
+.tree-panel {
+  margin-top: 18px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.tree-message {
+  flex: 1;
+  padding: 14px 18px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: var(--muted);
 }
 
 .footer {
@@ -622,6 +872,47 @@ body.has-js .section.is-visible {
 
 body.lit .btn {
   box-shadow: 0 0 30px rgba(255, 211, 107, 0.55);
+}
+
+body.lit {
+  background: linear-gradient(160deg, #151f3d, #1a2b57);
+}
+
+body.lit .glow {
+  opacity: 1;
+  filter: blur(6px);
+}
+
+body.lit .aurora {
+  opacity: 0.9;
+  animation-play-state: running;
+}
+
+body.lit .star {
+  opacity: 0.9;
+  animation-play-state: running;
+}
+
+body.lit .snow {
+  opacity: 1;
+}
+
+body.lit .snowflake {
+  animation-play-state: running;
+}
+
+body.lit .route-light {
+  animation-play-state: running;
+  opacity: 1;
+}
+
+body.lit .marker {
+  animation-play-state: running;
+  opacity: 1;
+}
+
+body.lit .map svg {
+  filter: drop-shadow(0 0 18px rgba(255, 122, 138, 0.45));
 }
 
 .sparkle {
@@ -720,6 +1011,28 @@ body.lit .btn {
   100% { height: 10px; }
 }
 
+@keyframes trailFade {
+  0% {
+    opacity: 0.8;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(2.2);
+  }
+}
+
+@keyframes flashBurst {
+  0% {
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
 @keyframes sparkle {
   0% {
     opacity: 0;
