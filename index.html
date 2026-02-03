@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>给刘颖的思念</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=ZCOOL+XiaoWei&family=Cormorant+Garamond:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="sky" aria-hidden="true"></div>
+  <div class="glow" aria-hidden="true"></div>
+  <div class="aurora" aria-hidden="true"></div>
+  <div class="stars" aria-hidden="true"></div>
+  <div class="snow" aria-hidden="true"></div>
+
+  <main class="page">
+    <header class="hero section is-visible">
+      <div class="badge">从深圳 · 福田</div>
+      <h1>给刘颖的寄语</h1>
+      <p class="subtitle">多年后的心事被轻轻放在路上，克制却深情，只为在你那座北方的城里，见到你。</p>
+      <div class="cta">
+        <button id="ignite" class="btn">点亮思念</button>
+        <span class="hint">点击后，旅途与星光会被点亮</span>
+      </div>
+    </header>
+
+    <section class="stats section">
+      <div class="stat-card">
+        <span>已相识</span>
+        <strong id="knownDuration">待设置</strong>
+        <em>从相识那天算起</em>
+      </div>
+      <div class="stat-card">
+        <span>南北距离</span>
+        <strong id="distance">待设置</strong>
+        <em>深圳 · 福田 → 临河</em>
+      </div>
+      <div class="stat-card">
+        <span>下次见面</span>
+        <strong id="countdown">待设置</strong>
+        <em>倒计时</em>
+      </div>
+      <div class="stat-card">
+        <span>珍藏心意</span>
+        <strong id="memoryCount">06</strong>
+        <em>回忆片段</em>
+      </div>
+    </section>
+
+    <section class="journey section">
+      <div class="section-title">
+        <h2>旅途与方向</h2>
+        <p>把思念折成一条线，穿过风、云和雪。</p>
+      </div>
+      <div class="map-card">
+        <div class="city left">
+          <h3>深圳市 · 福田区</h3>
+          <p>在南方的灯火里，心仍向北。</p>
+        </div>
+        <div class="map">
+          <svg viewBox="0 0 600 180" role="img" aria-label="旅途路线">
+            <defs>
+              <linearGradient id="route" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#ff7a8a" />
+                <stop offset="60%" stop-color="#ffd36b" />
+                <stop offset="100%" stop-color="#7ed3ff" />
+              </linearGradient>
+            </defs>
+            <path id="routePath" d="M30 140 C 160 20, 420 20, 570 140" fill="none" stroke="url(#route)" stroke-width="4" stroke-linecap="round" />
+          </svg>
+          <div class="route-light" aria-hidden="true"></div>
+          <div class="marker marker-left"></div>
+          <div class="marker marker-right"></div>
+        </div>
+        <div class="city right">
+          <h3>内蒙古 · 巴彦淖尔 · 临河区</h3>
+          <p>北方的风很辽阔，也很像你。</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="letter section">
+      <div class="section-title">
+        <h2>未说完的话</h2>
+        <p>不炽热，却足够长久。</p>
+      </div>
+      <div class="card">
+        <p>刘颖：</p>
+        <p>多年相识，心意反而更安静。想见你的念头像雪，轻却不停。等我回到老家，想把一路的风说给你听。</p>
+        <p>我在路上，不急不躁，只为与你相见。</p>
+        <p class="sign">— 想见你的我</p>
+      </div>
+    </section>
+
+    <section class="timeline section">
+      <div class="section-title">
+        <h2>时间里的我们</h2>
+        <p>把重要的节点留给彼此。</p>
+      </div>
+      <div id="timeline" class="timeline-list"></div>
+    </section>
+
+    <section class="gallery section">
+      <div class="section-title">
+        <h2>回忆相册</h2>
+        <p>一些时刻，被轻轻收藏。</p>
+      </div>
+      <div id="gallery" class="gallery-grid"></div>
+    </section>
+
+    <section class="audio section">
+      <div class="section-title">
+        <h2>只给你的一首歌</h2>
+        <p>让这一首歌陪你看完整页。</p>
+      </div>
+      <div class="audio-card">
+        <div class="audio-info">
+          <strong id="songTitle">尚未放入音乐</strong>
+          <span id="songStatus">请把音乐放到 assets/music.mp3</span>
+        </div>
+        <div class="audio-controls">
+          <button id="playBtn" class="btn ghost">播放</button>
+          <div class="bars" aria-hidden="true">
+            <span></span><span></span><span></span><span></span><span></span>
+          </div>
+        </div>
+        <audio id="audio" preload="auto"></audio>
+      </div>
+    </section>
+
+    <section class="messages section">
+      <div class="section-title">
+        <h2>只存给你的话</h2>
+        <p>这句话会保存在她的设备上。</p>
+      </div>
+      <div class="message-card">
+        <textarea id="messageInput" placeholder="写一句克制但深情的话..."></textarea>
+        <button id="saveMessage" class="btn">保存这句话</button>
+        <div id="messageHint" class="hint">尚未保存</div>
+      </div>
+    </section>
+
+    <section class="promises section">
+      <div class="section-title">
+        <h2>温柔约定</h2>
+        <p>不喧哗，却一一记得。</p>
+      </div>
+      <div id="promiseList" class="promise-list"></div>
+    </section>
+
+    <section class="game section">
+      <div class="section-title">
+        <h2>小小星语</h2>
+        <p>点亮星星，拼出一句话。</p>
+      </div>
+      <div id="starsGame" class="stars-game"></div>
+      <div id="gameResult" class="game-result">还差一点点</div>
+    </section>
+
+    <section class="footer section">
+      <p>愿这份心意，跨越万里，抵达你的屏幕。</p>
+    </section>
+  </main>
+
+  <div id="modal" class="modal" aria-hidden="true">
+    <div class="modal-content">
+      <img id="modalImage" alt="回忆" />
+      <div class="modal-text">
+        <h3 id="modalTitle"></h3>
+        <p id="modalNote"></p>
+      </div>
+      <button id="modalClose" class="btn ghost">关闭</button>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
